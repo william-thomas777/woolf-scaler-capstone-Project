@@ -8,6 +8,22 @@ import org.springframework.kafka.config.TopicBuilder;
 @Configuration
 public class KafkaConfig {
     @Bean
+    public NewTopic productEventsTopic() {
+        return TopicBuilder.name("product-events")
+                .partitions(1)
+                .replicas(1)
+                .build();
+    }
+
+    @Bean
+    public NewTopic productUpdatesTopic() {
+        return TopicBuilder.name("product-updates")
+                .partitions(1)
+                .replicas(1)
+                .build();
+    }
+
+    @Bean
     public NewTopic productCreatedTopic() {
         return TopicBuilder.name("product-created")
                 .partitions(1)

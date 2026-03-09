@@ -40,6 +40,8 @@ class ProductServiceImplTest {
     private ProductSpecificationRepository productSpecificationRepository;
     @Mock
     private KafkaTemplate<String, ProductDocument> kafkaTemplate;
+    @Mock
+    private ProductUpdateEventProducer productUpdateEventProducer;
 
     @InjectMocks
     private ProductServiceImpl productService;

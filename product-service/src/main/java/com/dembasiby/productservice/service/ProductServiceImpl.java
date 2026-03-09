@@ -1,6 +1,7 @@
 package com.dembasiby.productservice.service;
 
 import com.dembasiby.productservice.document.ProductDocument;
+import com.dembasiby.productservice.dto.event.ProductUpdateEvent;
 import com.dembasiby.productservice.dto.product.*;
 import com.dembasiby.productservice.exception.NotFoundException;
 import com.dembasiby.productservice.mapper.ProductMapper;
@@ -28,6 +29,7 @@ public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
     private final ProductSpecificationRepository productSpecificationRepository;
     private final KafkaTemplate<String, ProductDocument> kafkaTemplate;
+    private final ProductUpdateEventProducer productUpdateEventProducer;
 
     private static final String TOPIC = "product-events";
 
@@ -47,6 +49,8 @@ public class ProductServiceImpl implements ProductService {
 
         // Publish to ES via Kafka
         kafkaTemplate.send(TOPIC, ProductMapper.toProductDocument(product));
+        // Publish to cart-service for cart line item sync
+        productUpdateEventProducer.publish(ProductMapper.toProductUpdateEvent(product));
 
         return ProductMapper.toProductDto(product);
     }
@@ -99,6 +103,8 @@ public class ProductServiceImpl implements ProductService {
 
         // Publish to ES via Kafka
         kafkaTemplate.send(TOPIC, ProductMapper.toProductDocument(product));
+        // Publish to cart-service for cart line item sync
+        productUpdateEventProducer.publish(ProductMapper.toProductUpdateEvent(product));
 
         return ProductMapper.toProductDto(product);
     }
@@ -115,6 +121,10 @@ public class ProductServiceImpl implements ProductService {
         ProductDocument doc = ProductMapper.toProductDocument(product);
         doc.setDeleted(true);
         kafkaTemplate.send(TOPIC, doc);
+        // Notify cart-service
+        ProductUpdateEvent updateEvent = ProductMapper.toProductUpdateEvent(product);
+        updateEvent.setDeleted(true);
+        productUpdateEventProducer.publish(updateEvent);
     }
 
     @Transactional
@@ -134,6 +144,7 @@ public class ProductServiceImpl implements ProductService {
 
         // Update ES index
         kafkaTemplate.send(TOPIC, ProductMapper.toProductDocument(product));
+        productUpdateEventProducer.publish(ProductMapper.toProductUpdateEvent(product));
 
         return ProductMapper.toProductDetailsDto(product);
     }
@@ -148,6 +159,7 @@ public class ProductServiceImpl implements ProductService {
 
         // Update ES index
         kafkaTemplate.send(TOPIC, ProductMapper.toProductDocument(product));
+        productUpdateEventProducer.publish(ProductMapper.toProductUpdateEvent(product));
     }
 
     @Override

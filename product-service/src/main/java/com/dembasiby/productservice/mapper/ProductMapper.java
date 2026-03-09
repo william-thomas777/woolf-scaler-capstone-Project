@@ -1,6 +1,7 @@
 package com.dembasiby.productservice.mapper;
 
 import com.dembasiby.productservice.document.ProductDocument;
+import com.dembasiby.productservice.dto.event.ProductUpdateEvent;
 import com.dembasiby.productservice.dto.product.*;
 import com.dembasiby.productservice.model.Product;
 import com.dembasiby.productservice.model.ProductSpecification;
@@ -101,5 +102,17 @@ public class ProductMapper {
         productDocument.setDeleted(product.isDeleted());
 
         return productDocument;
+    }
+
+    public static ProductUpdateEvent toProductUpdateEvent(Product product) {
+        return ProductUpdateEvent.builder()
+                .productId(String.valueOf(product.getId()))
+                .title(product.getTitle())
+                .description(product.getDescription())
+                .imageUrl(product.getImageUrl())
+                .price(product.getPrice())
+                .categoryName(product.getCategory().getName())
+                .isDeleted(product.isDeleted())
+                .build();
     }
 }
